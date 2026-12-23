@@ -1,0 +1,40 @@
+groups:
+  - name: services
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: probe_success{job="service_check"} == 0
+        for: 3m
+        labels: {severity: critical}
+        annotations:
+          summary: "{{ $labels.service }} is not answering"
+      - alert: ServiceChecksMissing
+        expr: absent(probe_success{job="service_check"})
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: The service checks have stopped running
+      - alert: CertificateExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="service_check"} - time() < 14 * 86400
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: "The certificate for {{ $labels.service }} expires within 14 days"
+      - alert: WebServerMetricsMissing
+        expr: absent(up{job="node", host="prsm-fe"})
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: prsm-fe has stopped reporting
+      - alert: BackupStale
+        expr: time() - prsm_backup_last_timestamp_seconds > 100000
+        for: 30m
+        labels: {severity: critical}
+        annotations:
+          summary: "No backup of {{ $labels.service }} in over 27 hours"
+      - alert: HostMemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "{{ $labels.host }} has less than 10% memory free"

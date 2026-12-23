@@ -19,6 +19,20 @@ services:
       retries: 3
     networks: [metrics_internal]
 
+  # Request log from prsm-fe's nginx, searchable in Grafana. Kept 30 days, at most 10 GB.
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.56.0
+    command:
+      - -storageDataPath=/storage
+      - -retentionPeriod=${VICTORIA_LOGS_RETENTION:-30d}
+      - -retention.maxDiskSpaceUsageBytes=10GB
+    volumes:
+      - victoria-logs-data:/storage
+    ports:
+      - "127.0.0.1:${VICTORIA_LOGS_PORT:-9428}:9428"
+    restart: unless-stopped
+    networks: [metrics_internal]
+
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.136.0
     command: ["--config=/etc/otelcol/config.yaml"]
@@ -39,6 +53,8 @@ services:
       GF_SERVER_DOMAIN: metrics.prsmusa.com
       GF_SERVER_ROOT_URL: https://metrics.prsmusa.com/internal/
       GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource@0.36.1
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/platform-overview.json
     volumes:
       - grafana-data:/var/lib/grafana
       - ./central/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -82,6 +98,8 @@ services:
     image: grafana/alloy:v1.18.0
     command: ["run", "/etc/alloy/config.alloy", "--server.http.listen-addr=127.0.0.1:12345"]
     network_mode: host
+    environment:
+      PRSM_PRIVATE_IP: ${PRSM_PRIVATE_IP:-10.0.0.5}
     volumes:
       - ./central/alloy/config.alloy:/etc/alloy/config.alloy:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -117,7 +135,9 @@ services:
     restart: unless-stopped
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.51.0
+    image: ghcr.io/google/cadvisor:v0.61.1
+    # Container names only; without this every Docker label is copied onto every series.
+    command: ["--store_container_labels=false"]
     network_mode: host
     privileged: true
     volumes:
@@ -129,6 +149,7 @@ services:
 
 volumes:
   victoria-metrics-data:
+  victoria-logs-data:
   grafana-data:
 
 networks:

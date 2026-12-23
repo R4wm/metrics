@@ -1,0 +1,28 @@
+rule_files:
+  - ../central/vmalert/services.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - {series: 'probe_success{job="service_check",service="Bible"}', values: '1x10 0x20'}
+      - {series: 'probe_success{job="service_check",service="Website"}', values: '1x30'}
+      - {series: 'up{job="node",host="prsm-fe"}', values: '1x30'}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: ServiceDown, exp_alerts: []}
+      - eval_time: 20m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels: {severity: critical, job: service_check, service: Bible}
+            exp_annotations: {summary: Bible is not answering}
+      - {eval_time: 20m, alertname: WebServerMetricsMissing, exp_alerts: []}
+  - interval: 1m
+    input_series:
+      - {series: 'prsm_backup_last_timestamp_seconds{service="kaneo"}', values: '0x2200'}
+      - {series: 'prsm_backup_last_timestamp_seconds{service="bible"}', values: '0+60x2200'}
+    alert_rule_test:
+      - {eval_time: 20h, alertname: BackupStale, exp_alerts: []}
+      - eval_time: 35h
+        alertname: BackupStale
+        exp_alerts:
+          - exp_labels: {severity: critical, service: kaneo}
+            exp_annotations: {summary: No backup of kaneo in over 27 hours}
