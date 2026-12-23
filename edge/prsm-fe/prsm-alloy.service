@@ -1,0 +1,22 @@
+[Unit]
+Description=Grafana Alloy: prsm-fe host metrics and nginx request log to prsm-be
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=prsm-alloy
+SupplementaryGroups=adm
+Environment=PRSM_CENTRAL_IP=10.0.0.5
+ExecStart=/usr/local/bin/alloy run /etc/prsm-alloy/config.alloy --storage.path=/var/lib/prsm-alloy --server.http.listen-addr=127.0.0.1:12345 --disable-reporting
+StateDirectory=prsm-alloy
+Restart=always
+RestartSec=5
+MemoryMax=400M
+CPUQuota=50%
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,57 @@
+// Alloy on prsm-fe: this server's CPU, memory, disk and network, plus nginx's request log. Both are pushed over the
+// private network to Alloy on prsm-be, which only accepts writes on these ports.
+prometheus.exporter.unix "host" { }
+
+discovery.relabel "host" {
+	targets = prometheus.exporter.unix.host.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "node"
+	}
+
+	rule {
+		target_label = "host"
+		replacement  = "prsm-fe"
+	}
+}
+
+prometheus.scrape "host" {
+	targets         = discovery.relabel.host.output
+	scrape_interval = "15s"
+	forward_to      = [prometheus.remote_write.central.receiver]
+}
+
+prometheus.remote_write "central" {
+	endpoint {
+		url = "http://" + sys.env("PRSM_CENTRAL_IP") + ":9009/api/v1/metrics/write"
+	}
+}
+
+loki.source.file "requests" {
+	targets    = [{"__path__" = "/var/log/nginx/requests.json.log", "job" = "nginx", "host" = "prsm-fe"}]
+	forward_to = [loki.process.requests.receiver]
+}
+
+loki.process "requests" {
+	forward_to = [loki.write.central.receiver]
+
+	stage.json {
+		expressions = {ts = ""}
+	}
+
+	stage.timestamp {
+		source = "ts"
+		format = "RFC3339"
+	}
+
+	stage.label_drop {
+		values = ["filename"]
+	}
+}
+
+loki.write "central" {
+	endpoint {
+		url = "http://" + sys.env("PRSM_CENTRAL_IP") + ":3101/loki/api/v1/push"
+	}
+}

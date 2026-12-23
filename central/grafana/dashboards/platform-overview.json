@@ -1,486 +1,1962 @@
 {
-  "annotations": {
-    "list": []
+ "uid": "platform-overview",
+ "title": "PRISM overview",
+ "schemaVersion": 41,
+ "editable": true,
+ "timezone": "browser",
+ "refresh": "1m",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Right now",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
   },
-  "editable": true,
-  "panels": [
-    {
-      "id": 1,
-      "title": "Metrics targets",
-      "type": "stat",
-      "targets": [
-        {
-          "expr": "sum(up)",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 6,
-        "x": 0,
-        "y": 0
-      }
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Services down",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
     },
-    {
-      "id": 2,
-      "title": "Host CPU usage",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "100 - (avg by(host) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 9,
-        "x": 6,
-        "y": 0
-      }
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
     },
+    "textMode": "value"
+   },
+   "targets": [
     {
-      "id": 3,
-      "title": "Lowest free disk (%)",
-      "type": "timeseries",
-      "targets": [
-        {
-          "expr": "100 * min by(host) (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"})",
-          "refId": "A"
-        }
-      ],
-      "gridPos": {
-        "h": 8,
-        "w": 9,
-        "x": 15,
-        "y": 0
-      }
-    },
-    {
-      "id": 4,
-      "title": "Host memory used (%)",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 8,
-        "w": 24,
-        "h": 8
-      },
-      "targets": [
-        {
-          "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
-          "legendFormat": "{{host}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "min": 0,
-          "max": 100
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 10,
-      "title": "Kaneo health",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 16,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "kaneo_application_up{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 11,
-      "title": "Kaneo latest backup",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 16,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "kaneo_backup_last_attempt_success{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 12,
-      "title": "Kaneo backup age",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 16,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "time() - kaneo_backup_last_success_timestamp_seconds{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 13,
-      "title": "Kaneo repository free",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 16,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "kaneo_backup_repository_free_bytes{host=~\"10.0.0.68|prsm-be\"} >= 0",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 14,
-      "title": "NAS reachable",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 21,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "prsm_nas_reachable{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 15,
-      "title": "NAS backup mount",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 6,
-        "y": 21,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "prsm_nas_mount_up{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 16,
-      "title": "NAS RAID status",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 21,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "prsm_nas_raid_status{host=~\"10.0.0.68|prsm-be\"}",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      }
-    },
-    {
-      "id": 17,
-      "title": "NAS mount free space (client df)",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 18,
-        "y": 21,
-        "w": 6,
-        "h": 5
-      },
-      "targets": [
-        {
-          "expr": "prsm_nas_mount_avail_bytes{host=~\"10.0.0.68|prsm-be\"} and on() (prsm_nas_mount_df_valid{host=~\"10.0.0.68|prsm-be\"} == 1) and on() (time() - prsm_nas_check_timestamp_seconds{host=~\"10.0.0.68|prsm-be\"} < 180)",
-          "refId": "A",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "textMode": "auto",
-        "colorMode": "value",
-        "graphMode": "none"
-      },
-      "description": "df Avail on the NFS backup mount as seen from baser4wm (filesystem blocks, not backup size). No data when df failed or the export is stale - never a fake 0."
-    },
-    {
-      "id": 18,
-      "title": "Backup allocated size (du on NAS)",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 26,
-        "w": 12,
-        "h": 8
-      },
-      "description": "Allocated bytes under BACKUP_USAGE_PATHS, measured with du -s -B1 on the NAS over SSH every 15 min (disk usage, not apparent size). Gaps mean the scan failed or is stale (>45 min), not that backups shrank.",
-      "targets": [
-        {
-          "expr": "prsm_nas_backup_usage_bytes{host=~\"10.0.0.68|prsm-be\"} and on() (prsm_nas_backup_usage_bytes_valid{host=~\"10.0.0.68|prsm-be\"} == 1) and on() (time() - prsm_nas_backup_usage_timestamp_seconds{host=~\"10.0.0.68|prsm-be\"} < 2700)",
-          "legendFormat": "backup allocated",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "custom": {
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "id": 19,
-      "title": "NAS array used / size (df on NAS)",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "gridPos": {
-        "x": 12,
-        "y": 26,
-        "w": 12,
-        "h": 8
-      },
-      "description": "df Used and size of NAS_STORAGE_PATH on the NAS over SSH (whole filesystem, all data - not just backups). Gaps mean SSH/df failed, the path was not mounted on the NAS, or the export is stale (>3 min).",
-      "targets": [
-        {
-          "expr": "prsm_nas_storage_used_bytes{host=~\"10.0.0.68|prsm-be\"} and on() (prsm_nas_storage_df_valid{host=~\"10.0.0.68|prsm-be\"} == 1) and on() (time() - prsm_nas_check_timestamp_seconds{host=~\"10.0.0.68|prsm-be\"} < 180)",
-          "legendFormat": "used",
-          "refId": "A"
-        },
-        {
-          "expr": "prsm_nas_storage_size_bytes{host=~\"10.0.0.68|prsm-be\"} and on() (prsm_nas_storage_df_valid{host=~\"10.0.0.68|prsm-be\"} == 1) and on() (time() - prsm_nas_check_timestamp_seconds{host=~\"10.0.0.68|prsm-be\"} < 180)",
-          "legendFormat": "size",
-          "refId": "B"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "custom": {
-            "spanNulls": false
-          }
-        },
-        "overrides": []
-      }
+     "refId": "A",
+     "expr": "count(probe_success{job=\"service_check\"} == 0) or vector(0)",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
     }
-  ],
-  "schemaVersion": 41,
-  "tags": [
-    "platform"
-  ],
-  "title": "Platform Overview",
-  "uid": "platform-overview",
-  "version": 4
+   ]
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Alerts firing",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Requests",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" | stats count() requests",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "In the time range picked at the top right."
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Visitors in a browser",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "none",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" kind:=browser | stats count_uniq(ip) visitors",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "Different addresses whose user agent looks like a browser. Scanners that pretend to be browsers are counted too."
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Server errors (5xx)",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 20
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" status:~\"^5\" | stats count() errors",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Oldest backup",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "none",
+     "unit": "s",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 100000
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "textMode": "value"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(time() - (prsm_backup_last_timestamp_seconds > 0))",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "table",
+   "title": "Services",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 14,
+    "h": 12
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Status"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "0": {
+            "text": "DOWN",
+            "color": "red"
+           },
+           "1": {
+            "text": "Up",
+            "color": "green"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "custom.width",
+        "value": 90
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Uptime"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Response time"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "decimals",
+        "value": 2
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Certificate days left"
+      },
+      "properties": [
+       {
+        "id": "decimals",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max by(service) (probe_success{job=\"service_check\"})",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "expr": "100 * avg by(service) (avg_over_time(probe_success{job=\"service_check\"}[$__range]))",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "expr": "max by(service) (avg_over_time(probe_duration_seconds{job=\"service_check\"}[15m]))",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "D",
+     "expr": "min by(service) (probe_ssl_earliest_cert_expiry{job=\"service_check\"} - time()) / 86400",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "description": "Each address is checked every minute.",
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "service": "Service",
+       "Value #A": "Status",
+       "Value #B": "Uptime",
+       "Value #C": "Response time",
+       "Value #D": "Certificate days left"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "service": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3,
+       "Value #D": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Alerts firing",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 5,
+    "w": 10,
+    "h": 5
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "ALERTS{alertstate=\"firing\"}",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "alertname": "Alert",
+       "service": "Service",
+       "host": "Server",
+       "severity": "Severity"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true,
+       "Value": true,
+       "alertstate": true,
+       "alertgroup": true,
+       "job": true,
+       "instance": true
+      },
+      "indexByName": {
+       "alertname": 0,
+       "service": 1,
+       "host": 2,
+       "severity": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "table",
+   "title": "Backups",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 14,
+    "y": 10,
+    "w": 10,
+    "h": 7
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Age"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "s"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "0": {
+            "text": "NONE",
+            "color": "red"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "thresholds",
+        "value": {
+         "mode": "absolute",
+         "steps": [
+          {
+           "color": "green",
+           "value": null
+          },
+          {
+           "color": "red",
+           "value": 100000
+          }
+         ]
+        }
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Size of newest file"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "time() - (prsm_backup_last_timestamp_seconds > 0) or prsm_backup_last_timestamp_seconds == 0",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "expr": "prsm_backup_last_size_bytes",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {},
+      "excludeByName": {
+       "Time": true,
+       "__name__": true,
+       "host": true,
+       "instance": true,
+       "job": true
+      },
+      "indexByName": {}
+     }
+    },
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "service": "Backup of",
+       "Value #A": "Age",
+       "Value #B": "Size of newest file"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "service": 0,
+       "Value #A": 1,
+       "Value #B": 2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "row",
+   "title": "Visitors and requests (pick a site or kind at the top)",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Requests by site",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 0,
+      "stacking": {
+       "mode": "normal"
+      }
+     },
+     "min": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" | stats by (site) count() requests",
+     "legendFormat": "{{site}}",
+     "queryType": "statsRange",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "maxDataPoints": 60
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "People, bots and scripts",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 18,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 70,
+      "lineWidth": 0,
+      "stacking": {
+       "mode": "normal"
+      }
+     },
+     "min": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" | stats by (kind) count() requests",
+     "legendFormat": "{{kind}}",
+     "queryType": "statsRange",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "Judged by the user agent each request claims. Scanners can pretend to be browsers.",
+   "maxDataPoints": 60
+  },
+  {
+   "id": 14,
+   "type": "table",
+   "title": "User agents",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 26,
+    "w": 24,
+    "h": 10
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Name"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 200
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Kind"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 90
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Requests"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     }
+    ]
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\"  | stats by (ua_name, kind, ua) count() requests | sort by (requests desc) | limit 50",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "Exactly what each visitor's software calls itself.",
+   "transformations": [
+    {
+     "id": "labelsToFields",
+     "options": {
+      "mode": "columns"
+     }
+    },
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "ua_name": "Name",
+       "kind": "Kind",
+       "ua": "Full user agent",
+       "requests": "Requests",
+       "Value": "Requests"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "ua_name": 0,
+       "kind": 1,
+       "ua": 2,
+       "requests": 3,
+       "Value": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "table",
+   "title": "Top pages",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 36,
+    "w": 12,
+    "h": 9
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" -path:~\"^/(assets|media)/\" status:~\"^[23]\" | stats by (site, path) count() requests | sort by (requests desc) | limit 50",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "labelsToFields",
+     "options": {
+      "mode": "columns"
+     }
+    },
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "site": "Site",
+       "path": "Page",
+       "requests": "Requests",
+       "Value": "Requests"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "site": 0,
+       "path": 1,
+       "requests": 2,
+       "Value": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "table",
+   "title": "Problem requests (4xx and 5xx)",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 36,
+    "w": 12,
+    "h": 9
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" status:~\"^[45]\" | stats by (status, site, path) count() requests | sort by (requests desc) | limit 50",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "Mostly scanners looking for files like /.env. A 5xx means one of your services failed.",
+   "transformations": [
+    {
+     "id": "labelsToFields",
+     "options": {
+      "mode": "columns"
+     }
+    },
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "status": "Status",
+       "site": "Site",
+       "path": "Page",
+       "requests": "Requests",
+       "Value": "Requests"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "status": 0,
+       "site": 1,
+       "path": 2,
+       "requests": 3,
+       "Value": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "table",
+   "title": "Busiest addresses",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 45,
+    "w": 12,
+    "h": 9
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {},
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\"  | stats by (ip, country, ua_name) count() requests | sort by (requests desc) | limit 50",
+     "legendFormat": "",
+     "queryType": "stats",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "transformations": [
+    {
+     "id": "labelsToFields",
+     "options": {
+      "mode": "columns"
+     }
+    },
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "ip": "Address",
+       "country": "Country",
+       "ua_name": "Name",
+       "requests": "Requests",
+       "Value": "Requests"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "ip": 0,
+       "country": 1,
+       "ua_name": 2,
+       "requests": 3,
+       "Value": 4
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "Slowest 5% of requests start at",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 45,
+    "w": 12,
+    "h": 9
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\" | stats by (site) quantile(0.95, secs) p95",
+     "legendFormat": "{{site}}",
+     "queryType": "statsRange",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "95th percentile response time, as nginx saw it."
+  },
+  {
+   "id": 19,
+   "type": "logs",
+   "title": "Latest requests",
+   "datasource": {
+    "type": "victoriametrics-logs-datasource",
+    "uid": "requests"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 54,
+    "w": 24,
+    "h": 9
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": false,
+    "enableLogDetails": true,
+    "sortOrder": "Descending"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "{job=\"nginx\"} kind:!in(monitor,dashboard) site:~\"$site\" kind:~\"$kind\"",
+     "legendFormat": "",
+     "queryType": "instant",
+     "datasource": {
+      "type": "victoriametrics-logs-datasource",
+      "uid": "requests"
+     }
+    }
+   ],
+   "description": "Click a line to see everything recorded, including the user agent."
+  },
+  {
+   "id": 20,
+   "type": "row",
+   "title": "Servers",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 63,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 21,
+   "type": "bargauge",
+   "title": "CPU used",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 64,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "min": 0,
+     "max": 100,
+     "decimals": 0,
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 75
+       },
+       {
+        "color": "red",
+        "value": 90
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "valueMode": "text"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "100 * (1 - avg by(host) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+     "legendFormat": "{{host}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "type": "bargauge",
+   "title": "Memory used",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 64,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "min": 0,
+     "max": 100,
+     "decimals": 0,
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 75
+       },
+       {
+        "color": "red",
+        "value": 90
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "valueMode": "text"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+     "legendFormat": "{{host}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "bargauge",
+   "title": "Disk used",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 64,
+    "w": 8,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "min": 0,
+     "max": 100,
+     "decimals": 0,
+     "unit": "percent",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 75
+       },
+       {
+        "color": "red",
+        "value": 90
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "displayMode": "basic",
+    "orientation": "horizontal",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "valueMode": "text"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs|efivarfs|vfat\",mountpoint=\"/\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs|efivarfs|vfat\",mountpoint=\"/\"})",
+     "legendFormat": "{{host}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "timeseries",
+   "title": "CPU",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 68,
+    "w": 8,
+    "h": 7
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "max": 100,
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "100 * (1 - avg by(host) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])))",
+     "legendFormat": "{{host}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "timeseries",
+   "title": "Memory",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 68,
+    "w": 8,
+    "h": 7
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "max": 100,
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)",
+     "legendFormat": "{{host}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Network",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 68,
+    "w": 8,
+    "h": 7
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "unit": "Bps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by(host) (rate(node_network_receive_bytes_total{device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))",
+     "legendFormat": "{{host}} in",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "sum by(host) (rate(node_network_transmit_bytes_total{device!~\"lo|veth.*|br-.*|docker.*\"}[5m]))",
+     "legendFormat": "{{host}} out",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "row",
+   "title": "What each service uses (prsm-be containers)",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "x": 0,
+    "y": 75,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "id": 28,
+   "type": "table",
+   "title": "Containers",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 76,
+    "w": 12,
+    "h": 10
+   },
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "CPU"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percent"
+       },
+       {
+        "id": "decimals",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Memory"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "bytes"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Running for"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "s"
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "sortBy": [
+     {
+      "displayName": "Memory",
+      "desc": true
+     }
+    ]
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by(name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m])) * 100",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "B",
+     "expr": "sum by(name) (container_memory_working_set_bytes{name!=\"\"})",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    },
+    {
+     "refId": "C",
+     "expr": "max by(name) (time() - container_start_time_seconds{name!=\"\"})",
+     "legendFormat": "__auto",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     },
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "description": "CPU is a share of one core. prsm-be has 8 cores and 16 GB of memory.",
+   "transformations": [
+    {
+     "id": "merge",
+     "options": {}
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "name": "Container",
+       "Value #A": "CPU",
+       "Value #B": "Memory",
+       "Value #C": "Running for"
+      },
+      "excludeByName": {
+       "Time": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "name": 0,
+       "Value #A": 1,
+       "Value #B": 2,
+       "Value #C": 3
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "type": "timeseries",
+   "title": "Memory by container (largest 8)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 76,
+    "w": 12,
+    "h": 5
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(8, sum by(name) (container_memory_working_set_bytes{name!=\"\"}))",
+     "legendFormat": "{{name}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "type": "timeseries",
+   "title": "CPU by container (busiest 8)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "victoriametrics"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 81,
+    "w": 12,
+    "h": 5
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "fillOpacity": 12,
+      "lineWidth": 2,
+      "showPoints": "never",
+      "spanNulls": false
+     },
+     "min": 0,
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(8, sum by(name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m])) * 100)",
+     "legendFormat": "{{name}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "victoriametrics"
+     }
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "title": "Bible API details",
+   "type": "link",
+   "url": "/internal/d/bible-api",
+   "icon": "dashboard"
+  },
+  {
+   "title": "Network monitoring",
+   "type": "link",
+   "url": "https://metrics.prsmusa.com/network/",
+   "icon": "external link"
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "site",
+    "label": "Site",
+    "type": "custom",
+    "query": "prsmusa.com,work.prsmusa.com,dashboard.prsmusa.com,voice.prsmusa.com,metrics.prsmusa.com,work-files.prsmusa.com,base.prsmusa.com",
+    "options": [
+     {
+      "text": "All",
+      "value": "$__all",
+      "selected": true
+     },
+     {
+      "text": "prsmusa.com",
+      "value": "prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "work.prsmusa.com",
+      "value": "work.prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "dashboard.prsmusa.com",
+      "value": "dashboard.prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "voice.prsmusa.com",
+      "value": "voice.prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "metrics.prsmusa.com",
+      "value": "metrics.prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "work-files.prsmusa.com",
+      "value": "work-files.prsmusa.com",
+      "selected": false
+     },
+     {
+      "text": "base.prsmusa.com",
+      "value": "base.prsmusa.com",
+      "selected": false
+     }
+    ],
+    "includeAll": true,
+    "allValue": ".*",
+    "multi": false,
+    "current": {
+     "text": "All",
+     "value": "$__all",
+     "selected": true
+    }
+   },
+   {
+    "name": "kind",
+    "label": "Kind",
+    "type": "custom",
+    "query": "browser,bot,script,other,none",
+    "options": [
+     {
+      "text": "All",
+      "value": "$__all",
+      "selected": true
+     },
+     {
+      "text": "browser",
+      "value": "browser",
+      "selected": false
+     },
+     {
+      "text": "bot",
+      "value": "bot",
+      "selected": false
+     },
+     {
+      "text": "script",
+      "value": "script",
+      "selected": false
+     },
+     {
+      "text": "other",
+      "value": "other",
+      "selected": false
+     },
+     {
+      "text": "none",
+      "value": "none",
+      "selected": false
+     }
+    ],
+    "includeAll": true,
+    "allValue": ".*",
+    "multi": false,
+    "current": {
+     "text": "All",
+     "value": "$__all",
+     "selected": true
+    }
+   }
+  ]
+ }
 }

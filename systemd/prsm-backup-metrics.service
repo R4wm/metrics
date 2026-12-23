@@ -1,0 +1,6 @@
+[Unit]
+Description=Write the age of each service's newest backup for Grafana
+
+[Service]
+Type=oneshot
+ExecStart=%h/github/metrics/scripts/backup-metrics.sh

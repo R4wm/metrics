@@ -77,3 +77,113 @@ prometheus.scrape "containers" {
 	scrape_interval = "15s"
 	forward_to      = [prometheus.remote_write.victoriametrics.receiver]
 }
+
+// Is each public service answering? Checked every minute from prsm-be through the same address visitors use.
+// The user agent marks these checks in the request log (kind "monitor").
+prometheus.exporter.blackbox "services" {
+	config = "{ modules: { page: { prober: http, timeout: 10s, http: { preferred_ip_protocol: ip4, headers: { User-Agent: prsm-probe/1 } } } } }"
+
+	target {
+		name    = "website"
+		address = "https://prsmusa.com/"
+		module  = "page"
+		labels  = {"service" = "Website"}
+	}
+
+	target {
+		name    = "bible"
+		address = "https://prsmusa.com/bible/v2/"
+		module  = "page"
+		labels  = {"service" = "Bible"}
+	}
+
+	target {
+		name    = "paste"
+		address = "https://prsmusa.com/paste/"
+		module  = "page"
+		labels  = {"service" = "Paste"}
+	}
+
+	target {
+		name    = "support_tickets"
+		address = "https://prsmusa.com/ticket/"
+		module  = "page"
+		labels  = {"service" = "Support tickets"}
+	}
+
+	target {
+		name    = "prism_work_kaneo"
+		address = "https://work.prsmusa.com/api/health"
+		module  = "page"
+		labels  = {"service" = "PRISM Work (Kaneo)"}
+	}
+
+	target {
+		name    = "receptionist_dashboard"
+		address = "https://dashboard.prsmusa.com/"
+		module  = "page"
+		labels  = {"service" = "Receptionist dashboard"}
+	}
+
+	target {
+		name    = "receptionist_calls"
+		address = "http://" + sys.env("PRSM_PRIVATE_IP") + ":8180/healthz"
+		module  = "page"
+		labels  = {"service" = "Receptionist calls"}
+	}
+
+	target {
+		name    = "network_monitoring"
+		address = "https://metrics.prsmusa.com/network/login"
+		module  = "page"
+		labels  = {"service" = "Network monitoring"}
+	}
+
+	target {
+		name    = "linode_base"
+		address = "https://base.prsmusa.com/ip"
+		module  = "page"
+		labels  = {"service" = "Linode (base)"}
+	}
+}
+
+discovery.relabel "services" {
+	targets = prometheus.exporter.blackbox.services.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "service_check"
+	}
+}
+
+prometheus.scrape "services" {
+	targets         = discovery.relabel.services.output
+	scrape_interval = "60s"
+	scrape_timeout  = "15s"
+	forward_to      = [prometheus.remote_write.victoriametrics.receiver]
+}
+
+// prsm-fe pushes its host metrics and nginx request log here (edge/prsm-fe/). Private network only, and write-only:
+// neither port can read or delete anything.
+prometheus.receive_http "edge" {
+	http {
+		listen_address = sys.env("PRSM_PRIVATE_IP")
+		listen_port    = 9009
+	}
+	forward_to = [prometheus.remote_write.victoriametrics.receiver]
+}
+
+loki.source.api "edge" {
+	http {
+		listen_address = sys.env("PRSM_PRIVATE_IP")
+		listen_port    = 3101
+	}
+	use_incoming_timestamp = true
+	forward_to             = [loki.write.victorialogs.receiver]
+}
+
+loki.write "victorialogs" {
+	endpoint {
+		url = "http://127.0.0.1:9428/insert/loki/api/v1/push?_msg_field=msg"
+	}
+}

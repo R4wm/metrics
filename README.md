@@ -1,6 +1,7 @@
 # Metrics platform
 
-Docker-managed observability for services on `10.0.0.68`.
+Docker-managed observability for prsmusa.com's two servers: **prsm-be** (10.0.0.5, every app and this stack) and
+**prsm-fe** (10.0.0.6, nginx). Deployment notes below that mention `10.0.0.68`/baser4wm describe the retired home server.
 
 ## Components
 
@@ -13,6 +14,45 @@ Docker-managed observability for services on `10.0.0.68`.
 - **vmalert** evaluates alert rules and sends them to Alertmanager. The initial
   receiver intentionally discards notifications until Slack, email, or a webhook
   is configured.
+
+## The home dashboard: PRISM overview
+
+`https://metrics.prsmusa.com/internal/` opens **PRISM overview**, one page for day-to-day use:
+
+| Section | Where it comes from |
+| --- | --- |
+| Right now: services up or down, alerts, backups | Alloy checks each public address every minute (`central/alloy/config.alloy`, "services"); `scripts/backup-metrics.sh` reports the newest backup per service |
+| Visitors and requests: per site, people/bots/scripts, **user agents**, top pages, errors, slow requests | nginx's JSON request log on prsm-fe, stored in **VictoriaLogs** for 30 days (at most 10 GB) |
+| Servers | node_exporter on prsm-be; Alloy's built-in exporter on prsm-fe |
+| What each service uses | cAdvisor on prsm-be |
+
+- **Change it** in `scripts/build-dashboard.py`, run that, and commit it with the JSON it writes. Edits made in Grafana are lost.
+- **Add a service check:** add a `target` block under `prometheus.exporter.blackbox "services"`.
+- **The request log** never contains query strings, and share, invitation and reset links are masked. It does contain
+  visitors' IP addresses and user agents, so it stays in VictoriaLogs and never becomes a metric label.
+- **"People" is a guess.** `kind` comes only from the user agent, and scanners often claim to be browsers.
+- **cAdvisor** must be new enough for the installed Docker, or containers lose their names (v0.51 with Docker 29).
+
+### prsm-fe (`edge/prsm-fe/`)
+
+prsm-fe pushes to Alloy on prsm-be over the private network: metrics to `10.0.0.5:9009`, requests to `10.0.0.5:3101`.
+Both ports only accept writes. To install or update:
+
+| File | Goes to |
+| --- | --- |
+| `prsm-request-log.conf` | `/etc/nginx/conf.d/`, then `nginx -t && systemctl reload nginx` |
+| `config.alloy` | `/etc/prsm-alloy/config.alloy` |
+| `prsm-alloy.service` | `/etc/systemd/system/` |
+| Alloy v1.18.0 release binary (check it against `SHA256SUMS`) | `/usr/local/bin/alloy` |
+
+The service runs as `prsm-alloy`, a system user in the `adm` group so it can read the nginx log. The stock logrotate rule
+already covers `/var/log/nginx/*.log`.
+
+### Deploy on prsm-be
+
+In `/home/prsm/github/metrics` as `prsm`: check out the commit, run `/home/prsm/metrics/mc up -d`, then
+`mc restart vmalert grafana alloy` (rules, dashboards and Alloy's config aren't hot-reloaded). Copy
+`systemd/prsm-backup-metrics.*` to `~/.config/systemd/user/` and enable the timer.
 
 ## Security model
 
@@ -87,9 +127,7 @@ curl -fsS http://127.0.0.1:8428/health
 curl -fsS 'http://127.0.0.1:8428/api/v1/query?query=up'
 ```
 
-Grafana provisions **Platform Overview** and **Bible API** dashboards. Platform
-Overview shows host CPU, memory, and disk; Kaneo health and backups; and NAS
-health, backup growth, and array capacity. Alertmanager's `discard` receiver
+Grafana provisions **PRISM overview** and **Bible API** dashboards. Alertmanager's `discard` receiver
 remains enabled; no external notifications are sent.
 
 Run the checks (rule tests need Docker):
@@ -98,7 +136,7 @@ Run the checks (rule tests need Docker):
 python3 tests/test-nas-export.py
 python3 tests/test-textfile-exporter.py
 docker run --rm --entrypoint /bin/promtool -v "$PWD:/work:ro" -w /work \
-  prom/prometheus:v3.7.3 test rules tests/nas-rules.yaml tests/kaneo-rules.yaml
+  prom/prometheus:v3.7.3 test rules tests/nas-rules.yaml tests/services-rules.yaml
 ```
 
 ### NAS storage (LAN `10.0.0.240`)
